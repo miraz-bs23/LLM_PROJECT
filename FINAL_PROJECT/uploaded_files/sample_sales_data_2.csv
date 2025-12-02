@@ -1,0 +1,19 @@
+Month,Product,Sales_Amount,Units_Sold,Region
+January,ACME Widget Pro,12500000,25000,North America
+January,ACME Smart Home,3200000,8000,North America
+January,ACME Widget Basic,2800000,14000,North America
+February,ACME Widget Pro,13200000,26400,North America
+February,ACME Smart Home,3800000,9500,North America
+February,ACME Widget Basic,3100000,15500,North America
+March,ACME Widget Pro,14100000,28200,Europe
+March,ACME Smart Home,4200000,10500,Europe
+March,ACME Widget Basic,3400000,17000,Europe
+April,ACME Widget Pro,13800000,27600,Asia-Pacific
+April,ACME Smart Home,4500000,11250,Asia-Pacific
+April,ACME Widget Basic,3200000,16000,Asia-Pacific
+May,ACME Widget Pro,15200000,30400,Asia-Pacific
+May,ACME Smart Home,4800000,12000,Asia-Pacific
+May,ACME Widget Basic,3600000,18000,Asia-Pacific
+June,ACME Widget Pro,14500000,29000,Latin America
+June,ACME Smart Home,4100000,10250,Latin America
+June,ACME Widget Basic,3300000,16500,Latin America

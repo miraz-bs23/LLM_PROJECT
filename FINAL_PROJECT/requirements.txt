@@ -1,0 +1,33 @@
+# Generic RAG Knowledge Query System Requirements
+# FastAPI + ChromaDB + OpenAI + Multi-format document support
+
+# FastAPI and web server
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+
+# Environment management
+python-dotenv>=1.0.0
+
+# LangChain for document processing
+langchain>=0.1.0
+langchain-openai>=0.0.5
+langchain-community>=0.0.20
+
+# Vector database
+chromadb>=0.4.20
+
+# OpenAI
+openai>=1.10.0
+
+# Document processing
+PyPDF2>=3.0.1
+pypdf>=4.0.0
+pandas>=2.0.0
+openpyxl>=3.1.0
+
+# Text processing utilities
+tiktoken>=0.6.0
+numpy>=1.26.0
+
+# File handling
+aiofiles>=23.0.0

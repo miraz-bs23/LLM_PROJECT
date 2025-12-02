@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knowledge Query System</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .message {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .typing-indicator {
+            display: inline-block;
+            padding: 10px 15px;
+            border-radius: 20px;
+            background-color: #f3f4f6;
+        }
+        .typing-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #9ca3af;
+            margin: 0 2px;
+            animation: bounce 1.4s infinite ease-in-out;
+        }
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-indigo-700 mb-2">Knowledge Query System</h1>
+            <p class="text-gray-600">Ask questions about your uploaded documents</p>
+        </header>
+
+        <!-- Chat Container -->
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+            <!-- Chat Header -->
+            <div class="bg-indigo-600 text-white p-4">
+                <div class="flex items-center">
+                    <div class="w-3 h-3 bg-green-400 rounded-full mr-2"></div>
+                    <h2 class="font-semibold">RAG Assistant</h2>
+                </div>
+            </div>
+            
+            <!-- Messages Container -->
+            <div id="chat-messages" class="h-96 overflow-y-auto p-4 space-y-4">
+                <!-- Welcome Message -->
+                <div class="flex justify-start mb-4">
+                    <div class="bg-indigo-100 rounded-lg p-4 max-w-3xl">
+                        <p class="text-gray-800">Hello! I'm your RAG assistant. You can ask me questions about your uploaded documents.</p>
+                        <p class="text-gray-600 text-sm mt-2">Try asking something like: <span class="font-medium">"What were the key findings?"</span></p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Input Area -->
+            <div class="border-t p-4 bg-gray-50">
+                <form id="query-form" class="flex space-x-2">
+                    <input 
+                        type="text" 
+                        id="user-query" 
+                        placeholder="Ask a question about your documents..." 
+                        class="flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        autocomplete="off"
+                        required
+                    >
+                    <button 
+                        type="submit" 
+                        class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition-colors flex items-center"
+                    >
+                        <span>Send</span>
+                        <i class="fas fa-paper-plane ml-2"></i>
+                    </button>
+                </form>
+                
+                <!-- Upload Section -->
+                <div class="mt-4 pt-4 border-t">
+                    <form id="upload-form" class="flex flex-col space-y-2">
+                        <div class="flex space-x-2">
+                            <input 
+                                type="file" 
+                                id="file-upload" 
+                                accept=".pdf,.csv,.xlsx"
+                                class="flex-1 text-sm text-gray-700"
+                            >
+                            <button 
+                                type="submit" 
+                                class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors text-sm flex items-center"
+                            >
+                                <i class="fas fa-upload mr-2"></i>
+                                <span>Upload</span>
+                            </button>
+                        </div>
+                        <p class="text-xs text-gray-500">Supported formats: PDF, CSV, XLSX (Max 10MB)</p>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Status Bar -->
+        <div id="status-bar" class="mt-4 text-center text-sm text-gray-500">
+            <p>System ready</p>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const chatMessages = document.getElementById('chat-messages');
+        const queryForm = document.getElementById('query-form');
+        const userQuery = document.getElementById('user-query');
+        const uploadForm = document.getElementById('upload-form');
+        const fileUpload = document.getElementById('file-upload');
+        const statusBar = document.getElementById('status-bar');
+        
+        // API Configuration
+        const API_BASE_URL = window.location.origin; // Use current host
+        
+        // Add a message to the chat
+        function addMessage(content, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flex ${isUser ? 'justify-end' : 'justify-start'} mb-4`;
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = `rounded-lg p-4 max-w-3xl ${
+                isUser 
+                    ? 'bg-indigo-600 text-white' 
+                    : 'bg-indigo-100 text-gray-800'
+            }`;
+            
+            if (typeof content === 'string') {
+                messageContent.innerHTML = content.replace(/\n/g, '<br>');
+            } else {
+                messageContent.innerHTML = content;
+            }
+            
+            messageDiv.appendChild(messageContent);
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            return messageDiv;
+        }
+        
+        // Show typing indicator
+        function showTypingIndicator() {
+            const indicator = document.createElement('div');
+            indicator.className = 'typing-indicator';
+            indicator.id = 'typing-indicator';
+            indicator.innerHTML = `
+                <span class="typing-dot"></span>
+                <span class="typing-dot"></span>
+                <span class="typing-dot"></span>
+            `;
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'flex justify-start mb-4';
+            messageDiv.appendChild(indicator);
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            return indicator;
+        }
+        
+        // Remove typing indicator
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typing-indicator');
+            if (indicator) {
+                indicator.parentElement.remove();
+            }
+        }
+        
+        // Update status bar
+        function updateStatus(message, isError = false) {
+            statusBar.innerHTML = `<p class="${isError ? 'text-red-500' : 'text-gray-500'}">${message}</p>`;
+        }
+        
+        // Handle query submission
+        queryForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const question = userQuery.value.trim();
+            if (!question) return;
+            
+            // Add user message to chat
+            addMessage(question, true);
+            userQuery.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            updateStatus('Processing your question...');
+            
+            try {
+                // Send query to API
+                const response = await fetch(`${API_BASE_URL}/query/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ query: question })
+                });
+                
+                const data = await response.json();
+                removeTypingIndicator();
+                
+                if (response.ok) {
+                    // Add bot response
+                    const answer = data.data.answer;
+                    const sources = data.data.sources || [];
+                    
+                    let responseHtml = answer;
+                    
+                    if (sources.length > 0) {
+                        responseHtml += `
+                            <div class="mt-4 pt-3 border-t border-gray-200">
+                                <p class="text-sm font-medium text-gray-700 mb-1">Sources:</p>
+                                <ul class="text-xs space-y-1">
+                                    ${sources.map(src => 
+                                        `<li class="text-indigo-600 truncate" title="${src.file}">
+                                            <i class="fas fa-file-alt mr-1"></i>
+                                            ${src.file} (${src.file_type})
+                                        </li>`
+                                    ).join('')}
+                                </ul>
+                            </div>
+                        `;
+                    }
+                    
+                    addMessage(responseHtml, false);
+                    updateStatus(`Query completed using ${data.data.chunks_used} document chunks`);
+                } else {
+                    throw new Error(data.detail || 'Failed to get response');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                removeTypingIndicator();
+                addMessage("Sorry, I encountered an error processing your request. Please try again.", false);
+                updateStatus(`Error: ${error.message}`, true);
+            }
+        });
+        
+        // Handle file upload
+        uploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const file = fileUpload.files[0];
+            if (!file) return;
+            
+            // Check file size (10MB limit)
+            if (file.size > 10 * 1024 * 1024) {
+                updateStatus('Error: File size exceeds 10MB limit', true);
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            updateStatus(`Uploading ${file.name}...`);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/upload/`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    updateStatus(`Successfully uploaded ${file.name}`);
+                    // Add success message to chat
+                    addMessage(`✅ Successfully uploaded and processed <strong>${file.name}</strong>\n${data.data.embedding_result.chunks_created} chunks created.`, false);
+                } else {
+                    throw new Error(data.detail || 'Upload failed');
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                updateStatus(`Upload failed: ${error.message}`, true);
+            } finally {
+                // Reset file input
+                fileUpload.value = '';
+            }
+        });
+        
+        // Allow pressing Enter to submit (but Shift+Enter for new line)
+        userQuery.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                queryForm.dispatchEvent(new Event('submit'));
+            }
+        });
+        
+        // Initial status check
+        async function checkSystemStatus() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const stats = data.data;
+                    updateStatus(`System ready | ${stats.total_documents} documents loaded`);
+                } else {
+                    updateStatus('System status: Warning - Some features may be limited', true);
+                }
+            } catch (error) {
+                updateStatus('Unable to connect to the server', true);
+            }
+        }
+        
+        // Initialize
+        checkSystemStatus();
+    </script>
+</body>
+</html>

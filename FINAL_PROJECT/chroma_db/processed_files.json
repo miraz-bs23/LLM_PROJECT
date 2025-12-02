@@ -1,0 +1,62 @@
+{
+  "sample_sales_data.csv": {
+    "hash": "a03302015b169b95cd58ec46d4b0c30d",
+    "processed_at": "2025-10-24T14:32:57.507368",
+    "status": "error",
+    "error": "Error code: 401 - {'error': {'message': 'Incorrect API key provided: your-ope************here. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'param': None, 'code': 'invalid_api_key'}}"
+  },
+  "Call-Center-Sentiment-Sample-Data.xlsx": {
+    "hash": "a31982342314b1c6b6acad28bd8c611d",
+    "processed_at": "2025-10-24T14:34:51.989718",
+    "status": "error",
+    "error": "Error code: 401 - {'error': {'message': 'Incorrect API key provided: your-ope************here. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'param': None, 'code': 'invalid_api_key'}}"
+  },
+  "Call-Center-Sentiment-Sample-Data_1.xlsx": {
+    "hash": "a31982342314b1c6b6acad28bd8c611d",
+    "processed_at": "2025-10-24T14:48:44.665630",
+    "status": "error",
+    "error": "Expected metadata value to be a str, int, float, bool, SparseVector, or None, got ['Unnamed: 0', 'Unnamed: 1', 'Unnamed: 2', 'Unnamed: 3', 'Unnamed: 4', 'Unnamed: 5', 'Unnamed: 6', 'Unnamed: 7', 'Unnamed: 8', 'Unnamed: 9', 'Unnamed: 10', 'Unnamed: 11', 'Unnamed: 12'] which is a list in upsert.\n\nTry filtering complex metadata from the document using langchain_community.vectorstores.utils.filter_complex_metadata."
+  },
+  "Call-Center-Sentiment-Sample-Data_2.xlsx": {
+    "hash": "a31982342314b1c6b6acad28bd8c611d",
+    "processed_at": "2025-10-24T14:48:47.959147",
+    "status": "error",
+    "error": "Expected metadata value to be a str, int, float, bool, SparseVector, or None, got ['Unnamed: 0', 'Unnamed: 1', 'Unnamed: 2', 'Unnamed: 3', 'Unnamed: 4', 'Unnamed: 5', 'Unnamed: 6', 'Unnamed: 7', 'Unnamed: 8', 'Unnamed: 9', 'Unnamed: 10', 'Unnamed: 11', 'Unnamed: 12'] which is a list in upsert.\n\nTry filtering complex metadata from the document using langchain_community.vectorstores.utils.filter_complex_metadata."
+  },
+  "call_ceneter_data_1.xlsx": {
+    "hash": "a31982342314b1c6b6acad28bd8c611d",
+    "processed_at": "2025-10-24T14:53:56.193471",
+    "chunks_count": 20,
+    "status": "completed"
+  },
+  "people-100.csv": {
+    "hash": "ad54bb86603c7ff7b4c16588e25d2d65",
+    "processed_at": "2025-10-24T15:22:32.149729",
+    "chunks_count": 25,
+    "status": "completed"
+  },
+  "Invoice #90000042.pdf": {
+    "hash": "a682ec3cfd78325907fffaf9c8ee6f7b",
+    "processed_at": "2025-10-30T19:58:19.486667",
+    "status": "error",
+    "error": "Error code: 429 - {'error': {'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, read the docs: https://platform.openai.com/docs/guides/error-codes/api-errors.', 'type': 'insufficient_quota', 'param': None, 'code': 'insufficient_quota'}}"
+  },
+  "Project-Management-Sample-Data.xlsx": {
+    "hash": "102be224ad542f2ec1ea8e68cb88c1c9",
+    "processed_at": "2025-10-30T20:10:05.348359",
+    "chunks_count": 10,
+    "status": "completed"
+  },
+  "Python_Interview_Mcq_Question.pdf": {
+    "hash": "ee4d17158d11f58c1a646f6c0f2f7e98",
+    "processed_at": "2025-10-30T20:21:46.296140",
+    "chunks_count": 6,
+    "status": "completed"
+  },
+  "customer_demo.pdf": {
+    "hash": "99785a6c34415c74faf0e34772f023fd",
+    "processed_at": "2025-11-07T14:47:34.782408",
+    "chunks_count": 3,
+    "status": "completed"
+  }
+}
